@@ -32,7 +32,6 @@ template <class T> void _print(unordered_multiset<T> v) { cerr << "[ "; for (T i
 template <class T, class V> void _print(unordered_map<T, V> v) { cerr << "[ "; for (auto i : v) { _print(i); cerr << " "; } cerr << "]"; }
 
 
-
 class chess{
 
 public:
@@ -54,10 +53,88 @@ public:
   vector<pair<string, string>> n_pawn_piece;
   vector<pair<string, string>> move_history;
 
-private:
-  void default_value(){
-    black_all_piece_range[1][1].push_back("A1");
-  }
+
+public:
+  void set_default_value(){
+    black_piece = {
+      {"R1","H8"},
+      {"N1","G8"}, // G8
+      {"B1","F8"}, // F8
+      {"K","E8"},
+      {"Q","X"}, // D8
+      {"B2","X"}, // C8
+      {"N2","X"}, // B8
+      {"R2","A8"}, // A8
+      {"P1","H7"},
+      {"P2","G7"},
+      {"P3","F7"},
+      {"P4","E7"},
+      {"P5","D7"},
+      {"P6","C7"},
+      {"P7","B7"},
+      {"P8","A7"}
+    }; 
+
+
+    white_piece = {
+      {"R1","A1"}, 
+      {"R2","H1"}, // H1
+      {"N1","X"}, // B1
+      {"N2","G1"}, // G1
+      {"B1","X"}, // C1
+      {"Q","X"}, // previous D1
+      {"K","E1"},
+      {"B2","F1"}, // F1
+      {"N2","B1"}, // B1
+      {"R2","A1"},
+      {"P1","A2"}, // change A2-> A4
+      {"P2","B2"},
+      {"P3","C2"},
+      {"P4","D2"},
+      {"P5","E2"},
+      {"P6","F2"},
+      {"P7","G2"},
+      {"P8","H2"}
+    };
+    // White back-rank pieces (row 1)
+    white_all_piece_range[1][1].push_back("R1");
+    white_all_piece_range[1][2].push_back("N1");
+    white_all_piece_range[1][3].push_back("B1");
+    white_all_piece_range[1][4].push_back("Q1");
+    white_all_piece_range[1][5].push_back("K1");
+    white_all_piece_range[1][6].push_back("B2");
+    white_all_piece_range[1][7].push_back("N2");
+    white_all_piece_range[1][8].push_back("R2");
+
+    // White pawns (row 2)
+    white_all_piece_range[2][1].push_back("P1");
+    white_all_piece_range[2][2].push_back("P2");
+    white_all_piece_range[2][3].push_back("P3");
+    white_all_piece_range[2][4].push_back("P4");
+    white_all_piece_range[2][5].push_back("P5");
+    white_all_piece_range[2][6].push_back("P6");
+    white_all_piece_range[2][7].push_back("P7");
+    white_all_piece_range[2][8].push_back("P8");
+
+    // Black pawns (row 7)
+    black_all_piece_range[7][1].push_back("P1");
+    black_all_piece_range[7][2].push_back("P2");
+    black_all_piece_range[7][3].push_back("P3");
+    black_all_piece_range[7][4].push_back("P4");
+    black_all_piece_range[7][5].push_back("P5");
+    black_all_piece_range[7][6].push_back("P6");
+    black_all_piece_range[7][7].push_back("P7");
+    black_all_piece_range[7][8].push_back("P8");
+
+    // Black back-rank pieces (row 8)
+    black_all_piece_range[8][1].push_back("R1");
+    black_all_piece_range[8][2].push_back("N1");
+    black_all_piece_range[8][3].push_back("B1");
+    black_all_piece_range[8][4].push_back("Q1");
+    black_all_piece_range[8][5].push_back("K1");
+    black_all_piece_range[8][6].push_back("B2");
+    black_all_piece_range[8][7].push_back("N2");
+    black_all_piece_range[8][8].push_back("R2");  }
 
 
 private:
@@ -360,49 +437,49 @@ private:
     if(!white_turn){ // white case
       if(press_piece_location[1] == '5'){ // first condition approved
         pair<string,string> m_back = move_history.back(); // {"P4",D5}
-      if(m_back.first[0] == 'P'){ // milo m_back.first[0] = 'P'
-        int back_piece_cnt = cnt_piece_move_history(move_history,m_back.first,white_turn); // 1
-        debug(back_piece_cnt);
-        if(back_piece_cnt == 1 && m_back.second[1] == '5'){ // double move condition 
-                                                            // left
-          if(press_piece_location[0] - 1 == m_back.second[0]){ // left contion 
-            int rank = (press_piece_location[1]-'0') + 1;
-            char files = press_piece_location[0] -1;
-            n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
-            return files + to_string(rank);
-          }else if(press_piece_location[0] + 1 == m_back.second[0]){ // right
-            int rank = (press_piece_location[1]-'0') + 1;
-            char files = press_piece_location[0] +1;
-            n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
-            return files + to_string(rank);
-          }
+        if(m_back.first[0] == 'P'){ // milo m_back.first[0] = 'P'
+          int back_piece_cnt = cnt_piece_move_history(move_history,m_back.first,white_turn); // 1
+          debug(back_piece_cnt);
+          if(back_piece_cnt == 1 && m_back.second[1] == '5'){ // double move condition 
+                                                              // left
+            if(press_piece_location[0] - 1 == m_back.second[0]){ // left contion 
+              int rank = (press_piece_location[1]-'0') + 1;
+              char files = press_piece_location[0] -1;
+              n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
+              return files + to_string(rank);
+            }else if(press_piece_location[0] + 1 == m_back.second[0]){ // right
+              int rank = (press_piece_location[1]-'0') + 1;
+              char files = press_piece_location[0] +1;
+              n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
+              return files + to_string(rank);
+            }
 
+          }
         }
-      }
       }
     }else{ // black case
 
       if(press_piece_location[1] == '4'){ // first condition approved
         pair<string,string> m_back = move_history.back(); // {"P4",D5}
-      if(m_back.first[0] == 'P'){ // milo m_back.first[0] = 'P'
-        int back_piece_cnt = cnt_piece_move_history(move_history,m_back.first,white_turn); // 1
-        debug(back_piece_cnt);
-        if(back_piece_cnt == 1 && m_back.second[1] == '4'){ // double move condition 
-                                                            // left
-          if(press_piece_location[0] - 1 == m_back.second[0]){ // left contion 
-            int rank = (press_piece_location[1]-'0') - 1;
-            char files = press_piece_location[0] -1;
-            n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
-            return files + to_string(rank);
-          }else if(press_piece_location[0] + 1 == m_back.second[0]){ // right
-            int rank = (press_piece_location[1]-'0') - 1;
-            char files = press_piece_location[0] +1;
-            n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
-            return files + to_string(rank);
-          }
+        if(m_back.first[0] == 'P'){ // milo m_back.first[0] = 'P'
+          int back_piece_cnt = cnt_piece_move_history(move_history,m_back.first,white_turn); // 1
+          debug(back_piece_cnt);
+          if(back_piece_cnt == 1 && m_back.second[1] == '4'){ // double move condition 
+                                                              // left
+            if(press_piece_location[0] - 1 == m_back.second[0]){ // left contion 
+              int rank = (press_piece_location[1]-'0') - 1;
+              char files = press_piece_location[0] -1;
+              n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
+              return files + to_string(rank);
+            }else if(press_piece_location[0] + 1 == m_back.second[0]){ // right
+              int rank = (press_piece_location[1]-'0') - 1;
+              char files = press_piece_location[0] +1;
+              n_pawn_piece.push_back({m_back.first,files+to_string(rank)});
+              return files + to_string(rank);
+            }
 
+          }
         }
-      }
       }
     }
     return "null";
@@ -777,46 +854,6 @@ private:
 
 public:
   void play(){
-    black_piece = {
-      {"R1","H8"},
-      {"N1","G8"}, // G8
-      {"B1","F8"}, // F8
-      {"K","E8"},
-      {"Q","X"}, // D8
-      {"B2","X"}, // C8
-      {"N2","X"}, // B8
-      {"R2","A8"}, // A8
-      {"P1","H7"},
-      {"P2","G7"},
-      {"P3","F7"},
-      {"P4","E7"},
-      {"P5","D7"},
-      {"P6","C7"},
-      {"P7","B7"},
-      {"P8","A7"}
-    }; 
-
-
-    white_piece = {
-      {"R1","A1"}, 
-      {"R2","H1"}, // H1
-      {"N1","X"}, // B1
-      {"N2","G1"}, // G1
-      {"B1","X"}, // C1
-      {"Q","X"}, // previous D1
-      {"K","E1"},
-      {"B2","F1"}, // F1
-      {"N2","B1"}, // B1
-      {"R2","A1"},
-      {"P1","A2"}, // change A2-> A4
-      {"P2","B2"},
-      {"P3","C2"},
-      {"P4","D2"},
-      {"P5","E2"},
-      {"P6","F2"},
-      {"P7","G2"},
-      {"P8","H2"}
-    };
 
     bool black_castle = false;
     bool white_castle = false;
@@ -833,26 +870,15 @@ public:
       cout << "Choose Piece? ";
       cin >> choose_piece; // P1
 
-      if(choose_piece[0] == 'N'){
-        string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
-        ans = knight_valid_move(loc,white_turn);
-      }else if(choose_piece[0] == 'R'){
-        string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
-        ans = rook_valid_move(loc,white_turn);
-      }else if(choose_piece[0] == 'B'){
-        string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
-        ans = bisap_valid_move(loc,white_turn);
-      }
-      else if(choose_piece[0] == 'Q'){
-        string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
-        ans = queen_valid_move(loc,white_turn);
-      } else if(choose_piece[0] == 'K'){
-        string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
-        ans = king_valid_move(loc,white_turn);
-      }else if(choose_piece[0] == 'P'){
-        string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
-        ans = pawn_valid_move(loc,white_turn,move_history);
-      }
+      string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
+
+      if(choose_piece[0] == 'N') ans = knight_valid_move(loc,white_turn);
+      else if(choose_piece[0] == 'R') ans = rook_valid_move(loc,white_turn);
+      else if(choose_piece[0] == 'B') ans = bisap_valid_move(loc,white_turn);
+      else if(choose_piece[0] == 'Q') ans = queen_valid_move(loc,white_turn);
+      else if(choose_piece[0] == 'K') ans = king_valid_move(loc,white_turn);
+      else if(choose_piece[0] == 'P') ans = pawn_valid_move(loc,white_turn,move_history);
+
       print_board(white_turn,ans);
       debug(ans);
       string choose_location;
@@ -869,18 +895,21 @@ public:
 
       if(is_valid_moves){
 
-        // capture rule
-        if(white_turn) {
-          string loc = findKey(black_piece,choose_location);
-          if(loc != "null") black_piece[loc] = "X";
-        }
-        else {
-          string loc = findKey(white_piece,choose_location);
-          if(loc != "null") white_piece[loc] = "X";
-        }
+
 
         // after move setting new location
         if (white_turn){ 
+
+
+          // clear the previous move
+
+
+
+          // capture rule
+          string loc = findKey(black_piece,choose_location);
+          if(loc != "null") black_piece[loc] = "X";
+
+
           string n_piece_pawn =  pawn_contains_n_pawn(choose_location);
           if(choose_piece[0] == 'P' && n_piece_pawn != "null") black_piece[n_piece_pawn] = "X"; // n patient case
 
@@ -909,6 +938,11 @@ public:
             white_piece[choose_piece] = choose_location;
           }
         } else {
+
+          // capture rule
+          string loc = findKey(white_piece,choose_location);
+          if(loc != "null") white_piece[loc] = "X";
+
           string n_piece_pawn =  pawn_contains_n_pawn(choose_location);
           if(choose_piece[0] == 'P' && n_piece_pawn != "null") white_piece[n_piece_pawn] = "X"; // n patient case
 
@@ -951,6 +985,7 @@ public:
 
 int main() {
   chess c;
+  c.set_default_value();
   c.play();
   return 0;
 }
