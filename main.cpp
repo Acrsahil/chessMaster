@@ -116,6 +116,57 @@ public:
     white_all_piece_range[2][7].push_back("P7*");
     white_all_piece_range[2][8].push_back("P8*");
 
+    // White pawns single move
+    white_all_piece_range[3][1].push_back("P1");
+    white_all_piece_range[3][2].push_back("P2");
+    white_all_piece_range[3][3].push_back("P3");
+    white_all_piece_range[3][4].push_back("P4");
+    white_all_piece_range[3][5].push_back("P5");
+    white_all_piece_range[3][6].push_back("P6");
+    white_all_piece_range[3][7].push_back("P7");
+    white_all_piece_range[3][8].push_back("P8");
+
+    // White pawns double move
+    white_all_piece_range[4][1].push_back("P1");
+    white_all_piece_range[4][2].push_back("P2");
+    white_all_piece_range[4][3].push_back("P3");
+    white_all_piece_range[4][4].push_back("P4");
+    white_all_piece_range[4][5].push_back("P5");
+    white_all_piece_range[4][6].push_back("P6");
+    white_all_piece_range[4][7].push_back("P7");
+    white_all_piece_range[4][8].push_back("P8");
+
+    // knight move range initially
+    white_all_piece_range[3][1].push_back("N1");
+    white_all_piece_range[3][3].push_back("N1");
+
+
+    white_all_piece_range[3][6].push_back("N1");
+    white_all_piece_range[3][8].push_back("N1");
+
+
+
+    // Black pawns double move
+    black_all_piece_range[5][1].push_back("P1");
+    black_all_piece_range[5][2].push_back("P2");
+    black_all_piece_range[5][3].push_back("P3");
+    black_all_piece_range[5][4].push_back("P4");
+    black_all_piece_range[5][5].push_back("P5");
+    black_all_piece_range[5][6].push_back("P6");
+    black_all_piece_range[5][7].push_back("P7");
+    black_all_piece_range[5][8].push_back("P8");
+
+
+    // Black pawn single move
+    black_all_piece_range[6][1].push_back("P1");
+    black_all_piece_range[6][2].push_back("P2");
+    black_all_piece_range[6][3].push_back("P3");
+    black_all_piece_range[6][4].push_back("P4");
+    black_all_piece_range[6][5].push_back("P5");
+    black_all_piece_range[6][6].push_back("P6");
+    black_all_piece_range[6][7].push_back("P7");
+    black_all_piece_range[6][8].push_back("P8");
+
     // Black pawns (row 7)
     black_all_piece_range[7][1].push_back("P1*");
     black_all_piece_range[7][2].push_back("P2*");
@@ -135,6 +186,16 @@ public:
     black_all_piece_range[8][6].push_back("B2*");
     black_all_piece_range[8][7].push_back("N2*");
     black_all_piece_range[8][8].push_back("R2*");  
+
+
+
+    // Knight move range
+    black_all_piece_range[6][1].push_back("N1");
+    black_all_piece_range[6][3].push_back("N1");
+
+
+    black_all_piece_range[6][6].push_back("N1");
+    black_all_piece_range[6][8].push_back("N1");
   }
 
 
@@ -236,6 +297,7 @@ private:
     
       vector<string> ans;
       map<string,string>search_mp = white_turn ? white_piece : black_piece;
+
       char col  =  curr_loc[0];
       int row = curr_loc[1]-'0'; // converting to integer
     
@@ -638,6 +700,7 @@ vector<string> pawn_valid_move(string &curr_loc,bool white_turn,vector<pair<stri
 bool search_all_piece(vector<string> &search_loc,bool white_turn){
   map<string,string> search_des = white_turn ? white_piece : black_piece;
   vector<string> all_piece_move;
+
   // search in pawn
   for(int i = 1; i<=8; i++){
     vector<string>temp = pawn_valid_move(search_des["P" + to_string(i)], !white_turn, move_history);
@@ -645,7 +708,7 @@ bool search_all_piece(vector<string> &search_loc,bool white_turn){
   }
 
   // search in knight
-  return false;
+  return true;
 }
 
 bool is_valid_king_side_castle(bool white_turn){
@@ -946,8 +1009,8 @@ void play(){
       if (white_turn){ 
 
         if(choose_piece[0] == 'N') ans = knight_valid_move(loc,white_turn);
-        else if(choose_piece[0] == 'R') ans = rook_valid_move(loc,white_turn);
-        else if(choose_piece[0] == 'B') ans = bisap_valid_move(loc,white_turn);
+        else if(choose_piece[0] == 'R') ans = rook_valid_move(loc,white_turn,choose_piece);
+        else if(choose_piece[0] == 'B') ans = bisap_valid_move(loc,white_turn,choose_piece);
         else if(choose_piece[0] == 'Q') ans = queen_valid_move(loc,white_turn,choose_piece);
         else if(choose_piece[0] == 'K') ans = king_valid_move(loc,white_turn);
         else if(choose_piece[0] == 'P') ans = pawn_valid_move(loc,white_turn,move_history);
@@ -1032,7 +1095,6 @@ void play(){
   }
 }
 };
-
 
 int main() {
   chess c;
