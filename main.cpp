@@ -61,9 +61,9 @@ public:
       {"N1","G8"}, // G8
       {"B1","F8"}, // F8
       {"K","E8"},
-      {"Q","X"}, // D8
-      {"B2","X"}, // C8
-      {"N2","X"}, // B8
+      {"Q","D8"}, // D8
+      {"B2","C8"}, // C8
+      {"N2","B8"}, // B8
       {"R2","A8"}, // A8
       {"P1","H7"},
       {"P2","G7"},
@@ -79,10 +79,10 @@ public:
     white_piece = {
       {"R1","A1"}, 
       {"R2","H1"}, // H1
-      {"N1","X"}, // B1
+      {"N1","B1"}, // B1
       {"N2","G1"}, // G1
-      {"B1","X"}, // C1
-      {"Q","X"}, // previous D1
+      {"B1","C1"}, // C1
+      {"Q","D1"}, // previous D1
       {"K","E1"},
       {"B2","F1"}, // F1
       {"N2","B1"}, // B1
@@ -200,6 +200,23 @@ public:
     black_all_piece_range[6][8].push_back("N1");
   }
 
+private:
+  void debug_move(vector<vector<vector<string>>> &move_range){
+    int n = move_range.size();
+    int m = move_range[0].size();
+    debug(n);
+    debug(m);
+    for(int i = 0; i<n; i++){
+      for(int j = 0; j<m; j++){
+        if(!move_range[i][j].empty() && !move_range[i].empty()){
+          cout << "move_range[" << char((j-1) + 'a') << "][" << i << "] -> ";
+          debug(move_range[i][j]);
+        }
+      }
+    }
+  }
+
+
 
 private:
   string findKey(map<string, string>& mp, string target) {
@@ -216,13 +233,13 @@ private:
     int rank = curr_loc[1] - '0';
     char files = curr_loc[0];
 
+    debug(loc);
     move_range[rank][int((files-'A')+1)].push_back(curr_piece+"*");
     for(auto i : loc){
-      int r = i[0] = '0';
-      char f = i[1];
-      move_range[r][int((f-'A')+1)].push_back(curr_piece);
-    }
-  }
+      int r = i[1] - '0';
+      char f = i[0];
+      move_range[r][int((f - 'A') + 1)].push_back(curr_piece);
+    }}
 
 private:
   void clear_piece(int rank,char files,string curr_piece,vector<vector<vector<string>>> &move_range){
@@ -308,107 +325,101 @@ private:
 
 
 private:
-  vector<string> rook_valid_move(string &curr_loc, bool white_turn,string curr_piece = "null"){
-    
-      vector<string> ans;
-      map<string,string>search_mp = white_turn ? white_piece : black_piece;
+vector<string> rook_valid_move(string &curr_loc, bool white_turn, string curr_piece = "null"){
 
-      char col  =  curr_loc[0];
-      int row = curr_loc[1]-'0'; // converting to integer
-    
-      int rank = row;
+    vector<string> ans;
+    map<string,string> search_mp = white_turn ? white_piece : black_piece;
+
+    char col = curr_loc[0];
+    int row = curr_loc[1]-'0'; // converting to integer
+
+    int rank = row;
     char files = col;
 
-    vector<vector<vector<string>>> move_range; 
+    vector<vector<vector<string>>> move_range;
 
     if(curr_piece != "null") move_range = white_turn ? white_all_piece_range : black_all_piece_range;
 
-
-      // up direction 
-      
-        while(rank <= 8){
-          if(rank != row) { // skip current position
+    // up direction
+    while(rank <= 8){
+        if(rank != row) { // skip current position
             ans.push_back(files + to_string(rank));
             if(curr_piece != "null") clear_piece(rank,files,curr_piece,move_range);
-          }
-
-          if(findKey(search_mp,files + to_string(rank+1)) != "null") break;
-
-            if(white_turn){
-              if(findKey(black_piece,files + to_string(rank)) != "null") break;
-            }else{
-              if(findKey(black_piece,files + to_string(rank)) != "null") break;
-            }
-          rank++;
         }
 
+        if(findKey(search_mp,files + to_string(rank+1)) != "null") break;
+
+        if(white_turn){
+            if(findKey(black_piece,files + to_string(rank)) != "null") break;
+        }else{
+            if(findKey(white_piece,files + to_string(rank)) != "null") break;   // FIX 3: was black_piece
+        }
+        rank++;
+    }
 
     rank = row;
     files = col;
-    
-      // down direction 
-      
-      while(rank <= 8){
 
+    // down direction
+    while(rank >= 1){                                                           // FIX 1: was rank <= 8 (infinite loop)
         if(rank != row) { // skip current position
-          ans.push_back(files + to_string(rank));
-          if(curr_piece != "null") clear_piece(rank,files,curr_piece,move_range);
+            ans.push_back(files + to_string(rank));
+            if(curr_piece != "null") clear_piece(rank,files,curr_piece,move_range);
         }
 
         if(findKey(search_mp,files + to_string(rank-1)) != "null") break;
 
-          if(white_turn){
+        if(white_turn){
             if(findKey(black_piece,files + to_string(rank)) != "null") break;
-          }else{
+        }else{
             if(findKey(white_piece,files + to_string(rank)) != "null") break;
-          }
+        }
         rank--;
-      }
+    }
 
     rank = row;
     files = col;
-    
-      // right direction 
-      
-      while(files <= 'H'){
 
-        if(rank != row) { // skip current position
-          ans.push_back(files + to_string(rank));
-          if(curr_piece != "null") clear_piece(rank,files,curr_piece,move_range);
+    // right direction
+    while(files <= 'H'){
+        if(files != col) { // skip current position                            // FIX 2: was rank != row
+            ans.push_back(files + to_string(rank));
+            if(curr_piece != "null") clear_piece(rank,files,curr_piece,move_range);
         }
 
         if(findKey(search_mp,char(files+1) + to_string(rank)) != "null") break;
 
-          if(white_turn){
+        if(white_turn){
             if(findKey(black_piece,files + to_string(rank)) != "null") break;
-          }else{
+        }else{
             if(findKey(white_piece,files + to_string(rank)) != "null") break;
-          }
+        }
         files++;
-      }
+    }
 
     rank = row;
     files = col;
-    
-      // right direction 
-      while(files >= 'A'){
-        if(rank != row) { // skip current position
-          ans.push_back(files + to_string(rank));
-          if(curr_piece != "null") clear_piece(rank,files,curr_piece,move_range);
+
+    // left direction
+    while(files >= 'A'){
+        if(files != col) { // skip current position                            // FIX 2: was rank != row
+            ans.push_back(files + to_string(rank));
+            if(curr_piece != "null") clear_piece(rank,files,curr_piece,move_range);
         }
+
         if(findKey(search_mp,char(files-1) + to_string(rank)) != "null") break;
-          if(white_turn){
+
+        if(white_turn){
             if(findKey(black_piece,files + to_string(rank)) != "null") break;
-          }else{
+        }else{
             if(findKey(white_piece,files + to_string(rank)) != "null") break;
-          }
+        }
         files--;
-      }
+    }
 
     sort(ans.begin(),ans.end());
     return ans;
-  }
-
+}
 private:
   vector<string> bisap_valid_move(string &curr_loc, bool white_turn,string curr_piece = "null"){
     vector<string> ans;
@@ -618,7 +629,7 @@ private:
     return new_piece;
   }
 
-  vector<string> pawn_valid_move(string &curr_loc,bool white_turn,vector<pair<string,string>> &move_history,string curr_piece = "null"){
+  vector<string> pawn_valid_move(string &curr_loc,bool white_turn,vector<pair<string,string>> &move_history,string curr_p = "null"){
     // single move
     vector<string> ans;
     char col  =  curr_loc[0];
@@ -627,7 +638,7 @@ private:
 
     vector<vector<vector<string>>> move_range; 
 
-    if(curr_piece != "null")
+    if(curr_p != "null")
       move_range = white_turn ? white_all_piece_range : black_all_piece_range;
 
 
@@ -638,7 +649,7 @@ private:
       char files = col-1;
       if( is_valid_move(rank,files) && is_eligiable_loc(rank,files,white_turn) && findKey(black_piece,files+to_string(rank)) != "null"){
         ans.push_back(files+to_string(rank));
-        if(curr_piece != "null") clear_piece(rank, files, curr_piece, move_range);
+        if(curr_p != "null") clear_piece(rank, files, curr_p, move_range);
       }
 
       // single move check
@@ -648,7 +659,7 @@ private:
           && findKey(white_piece,files+to_string(rank)) == "null" 
           && findKey(black_piece,files+to_string(rank)) == "null"){
         ans.push_back(files+to_string(rank));
-        if(curr_piece != "null") clear_piece(rank, files, curr_piece, move_range);
+        if(curr_p != "null") clear_piece(rank, files, curr_p, move_range);
       }
 
 
@@ -660,7 +671,7 @@ private:
       files = col+1;
       if( is_valid_move(rank,files) && is_eligiable_loc(rank,files,white_turn) && findKey(black_piece,files+to_string(rank)) != "null") {
         ans.push_back(files+to_string(rank));
-        if(curr_piece != "null") clear_piece(rank, files, curr_piece, move_range);
+        if(curr_p != "null") clear_piece(rank, files, curr_p, move_range);
       }
 
 
@@ -670,6 +681,7 @@ private:
       rank = row+2;
       files = col;
       string curr_piece = findKey(white_piece,col+to_string(row));
+
       if( is_valid_move(rank,files) && is_eligiable_loc(rank,files,white_turn) 
           && findKey(black_piece,files+to_string(rank)) == "null" 
           && findKey(black_piece,files+to_string(rank-1)) == "null"
@@ -679,7 +691,7 @@ private:
         ){
         ans.push_back(files+to_string(rank));
 
-        if(curr_piece != "null") clear_piece(rank, files, curr_piece, move_range);
+        if(curr_p != "null") clear_piece(rank, files, curr_p, move_range);
       } 
     }else{
 
@@ -700,7 +712,7 @@ private:
           && findKey(black_piece,files+to_string(rank)) == "null" 
           && findKey(white_piece,files+to_string(rank)) == "null"){
         ans.push_back(files+to_string(rank));
-        if(curr_piece != "null") clear_piece(rank, files, curr_piece, move_range);
+        if(curr_p != "null") clear_piece(rank, files, curr_p, move_range);
       }
 
 
@@ -709,13 +721,14 @@ private:
       files = col+1;
       if( is_valid_move(rank,files) && is_eligiable_loc(rank,files,!white_turn) && findKey(white_piece,files+to_string(rank)) != "null"){
         ans.push_back(files+to_string(rank));
-        if(curr_piece != "null") clear_piece(rank, files, curr_piece, move_range);
+        if(curr_p != "null") clear_piece(rank, files, curr_p, move_range);
       }
 
       // double move check
       rank = row-2;
       files = col;
       string curr_piece = findKey(black_piece,col+to_string(row));
+
       if( is_valid_move(rank,files) && is_eligiable_loc(rank,files,white_turn) 
           && findKey(black_piece,files+to_string(rank)) == "null" 
           && findKey(black_piece,files+to_string(rank+1)) == "null"
@@ -725,7 +738,7 @@ private:
         )
       {
         ans.push_back(files+to_string(rank));
-        if(curr_piece != "null") clear_piece(rank, files, curr_piece, move_range);
+        if(curr_p != "null") clear_piece(rank, files, curr_p, move_range);
       } 
     }
 
@@ -1065,6 +1078,7 @@ public:
       else if(choose_piece[0] == 'Q') ans = queen_valid_move(loc,white_turn);
       else if(choose_piece[0] == 'K') ans = king_valid_move(loc,white_turn);
       else if(choose_piece[0] == 'P') ans = pawn_valid_move(loc,white_turn,move_history);
+      debug("yhaa samm program aai pugo");
 
       print_board(white_turn,ans);
       debug(ans);
@@ -1095,6 +1109,7 @@ public:
 
           vector<vector<vector<string>>> move_range = white_turn ? white_all_piece_range : black_all_piece_range;
           fill_piece_range(ans,  choose_piece,  choose_location, move_range);
+          debug_move(move_range);
 
 
 
@@ -1127,8 +1142,10 @@ public:
             white_rook2_move = false;
           }else if((choose_piece == "R1")){
             white_rook1_move = false;
+            white_piece[choose_piece] = choose_location;
           }else if(choose_piece == "R2"){
             white_rook2_move = false;
+            white_piece[choose_piece] = choose_location;
           }else{
             white_piece[choose_piece] = choose_location;
           }
@@ -1159,8 +1176,10 @@ public:
             black_rook2_move = false;
           }else if((choose_piece == "R1")){
             black_rook1_move = false;
+            black_piece[choose_piece] = choose_location;
           }else if(choose_piece == "R2"){
             black_rook2_move = false;
+            black_piece[choose_piece] = choose_location;
           }else{
             black_piece[choose_piece] = choose_location;
           }
