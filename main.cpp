@@ -321,12 +321,11 @@ private:
 
     vector<vector<vector<string>>> move_range; 
 
-    if(curr_piece != "null")
-      move_range = white_turn ? white_all_piece_range : black_all_piece_range;
+    if(curr_piece != "null") move_range = white_turn ? white_all_piece_range : black_all_piece_range;
 
 
-        // up direction 
-        
+      // up direction 
+      
         while(rank <= 8){
           if(rank != row) { // skip current position
             ans.push_back(files + to_string(rank));
@@ -1052,10 +1051,12 @@ public:
       print_board(white_turn);
 
       string choose_piece;
-      vector<string> ans;
+      vector<string> ans,tempans;
+
       cout << "Choose Piece? ";
       cin >> choose_piece; // P1
 
+      // previous location
       string loc = white_turn ? white_piece[choose_piece] : black_piece[choose_piece];
 
       if(choose_piece[0] == 'N') ans = knight_valid_move(loc,white_turn);
@@ -1083,22 +1084,26 @@ public:
 
         // after move setting new location
         if (white_turn){ 
-          // delete previous move
-          if(choose_piece[0] == 'N') ans = knight_valid_move(loc,white_turn,choose_piece);
-          else if(choose_piece[0] == 'R') ans = rook_valid_move(loc,white_turn,choose_piece);
-          else if(choose_piece[0] == 'B') ans = bisap_valid_move(loc,white_turn,choose_piece);
-          else if(choose_piece[0] == 'Q') ans = queen_valid_move(loc,white_turn,choose_piece);
-          else if(choose_piece[0] == 'K') ans = king_valid_move(loc,white_turn,choose_piece);
-          else if(choose_piece[0] == 'P') ans = pawn_valid_move(loc,white_turn,move_history,choose_piece);
+          // clear previous move
+          if(choose_piece[0] == 'N') tempans = knight_valid_move(loc,white_turn,choose_piece);
+          else if(choose_piece[0] == 'R') tempans = rook_valid_move(loc,white_turn,choose_piece);
+          else if(choose_piece[0] == 'B') tempans = bisap_valid_move(loc,white_turn,choose_piece);
+          else if(choose_piece[0] == 'Q') tempans = queen_valid_move(loc,white_turn,choose_piece);
+          else if(choose_piece[0] == 'K') tempans = king_valid_move(loc,white_turn,choose_piece);
+          else if(choose_piece[0] == 'P') tempans = pawn_valid_move(loc,white_turn,move_history,choose_piece);
 
-          // clear the previous move
+
+          vector<vector<vector<string>>> move_range = white_turn ? white_all_piece_range : black_all_piece_range;
+          fill_piece_range(ans,  choose_piece,  choose_location, move_range);
+
 
 
 
           // capture rule
-          string loc = findKey(black_piece,choose_location);
-          if(loc != "null") black_piece[loc] = "X";
-
+          string pic = findKey(black_piece,choose_location);
+          if(pic != "null") {
+            black_piece[pic] = "X";
+          }
 
           string n_piece_pawn =  pawn_contains_n_pawn(choose_location);
           if(choose_piece[0] == 'P' && n_piece_pawn != "null") black_piece[n_piece_pawn] = "X"; // n patient case
