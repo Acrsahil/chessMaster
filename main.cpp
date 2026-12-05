@@ -38,8 +38,8 @@ public:
   vector<vector<vector<string>>> black_all_piece_range;
   vector<vector<vector<string>>> white_all_piece_range;
   chess(): 
-    black_all_piece_range(65, vector<vector<string>>(65)),
-    white_all_piece_range(65, vector<vector<string>>(65)) {}
+    black_all_piece_range(9, vector<vector<string>>(9)),
+    white_all_piece_range(9, vector<vector<string>>(9)) {}
 
 
   bool white_rook1_move = true;
